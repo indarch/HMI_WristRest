@@ -102,7 +102,14 @@ button { font-family: inherit; }
 .heat { padding: 28px 32px; gap: 20px; }
 .hands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 @media (max-width: 640px) { .hands { grid-template-columns: minmax(0, 1fr); } }
+.hand-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
 .hand-panel {
+  width: 100%;
   border: 1px solid var(--line); border-radius: 16px; padding: 20px 12px 20px;
   display: flex; flex-direction: column; align-items: center; gap: 12px;
   background-color: var(--panel);
@@ -114,10 +121,52 @@ button { font-family: inherit; }
 .hand-panel h3 { font-size: 15px; font-weight: 600; }
 .hand-svg { width: min(100%, 300px); height: auto; overflow: visible; }
 .hand-svg circle { transition: opacity 0.4s; }
+
+/* Per-hand status badge (Safe / Getting tired / Tired) */
+.hand-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 132px;
+  height: 28px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+  border: 1px solid transparent;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+.hand-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.hand-status[data-level="green"] {
+  background: var(--green-bg);
+  color: var(--green-fg);
+  border-color: rgba(61, 220, 151, 0.45);
+}
+.hand-status[data-level="yellow"] {
+  background: var(--yellow-bg);
+  color: var(--yellow-fg);
+  border-color: rgba(245, 184, 61, 0.5);
+}
+.hand-status[data-level="red"] {
+  background: var(--red-bg);
+  color: var(--red-fg);
+  border-color: rgba(224, 112, 95, 0.55);
+}
+
 .reading { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
 .adc { font-size: 12px; color: var(--muted); }
 .adc b { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--text); }
-.connect-row { display: flex; justify-content: center; }
+.connect-row { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.connect-msg { max-width: 420px; text-align: center; font-size: 13px; line-height: 1.45; color: var(--yellow); }
 
 /* ============ Buttons ============ */
 .btn {
@@ -149,10 +198,9 @@ button { font-family: inherit; }
 .note { font-size: 14px; line-height: 1.5; color: var(--muted); text-align: center; }
 
 /* ============ Work + Rest ============ */
-.work-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.work-row { display: flex; align-items: center; justify-content: flex-start; gap: 18px; flex-wrap: wrap; }
 .timer { font-family: var(--mono); font-size: 38px; font-weight: 700; letter-spacing: -1px; white-space: nowrap; }
 .btn.small { min-height: 36px; min-width: 84px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
-.work-row { justify-content: flex-start; gap: 18px; }
 .rest-btn {
   width: 100%; min-height: 56px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 12px;
   background: var(--card-2); color: var(--text); font-size: 17px; font-weight: 600; text-align: center; cursor: pointer;
@@ -201,7 +249,7 @@ dialog.modal[open] { display: flex; flex-direction: column; gap: 14px; animation
 .logo { flex: none; width: 40px; height: 40px; border-radius: 11px; background: #12303A; border: 1px solid #2C6B73; display: grid; place-items: center; }
 
 /* ============ Demo controls ============ */
-.demo { position: fixed; left: 16px; bottom: 16px; z-index: 5; font-size: 13px; }
+.demo { position: fixed; left: 16px; bottom: 16px; z-index: 5; font-size: 13px; display: flex; flex-direction: column-reverse; align-items: flex-start; }
 .demo-toggle, .demo-body button {
   min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2);
   background: #16222D; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
@@ -211,12 +259,10 @@ dialog.modal[open] { display: flex; flex-direction: column; gap: 14px; animation
 .demo-body p { font-size: 12px; color: var(--muted); }
 .demo-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .demo-row button { padding: 0 6px; }
-.demo { display: flex; flex-direction: column-reverse; align-items: flex-start; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-
 
 dialog.modal.wide { width: min(500px, calc(100vw - 32px)); padding: 28px 32px; }
 dialog.modal.tall { min-height: 240px; }
@@ -258,6 +304,7 @@ dialog.modal.tall { min-height: 240px; }
 .ex-art g { transform-box: fill-box; }
 .a-fade-a { animation: fadeA 2.4s ease-in-out infinite; }
 .a-fade-b { animation: fadeB 2.4s ease-in-out infinite; }
+.a-press { animation: press 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
 .a-press-l { animation: pressL 1.8s ease-in-out infinite; transform-box: view-box; transform-origin: 240px 270px; }
 .a-press-r { animation: pressR 1.8s ease-in-out infinite; transform-box: view-box; transform-origin: 240px 270px; }
 .a-rotate { animation: rot 2.6s ease-in-out infinite; transform-origin: center; }
@@ -266,6 +313,7 @@ dialog.modal.tall { min-height: 240px; }
 .ex-art.paused *, .rings.paused * { animation-play-state: paused !important; }
 @keyframes fadeA { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes fadeB { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes press { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.93, 0.97); } }
 @keyframes pressL { 0%, 100% { transform: translateX(-14px) rotate(-5deg); } 50% { transform: translateX(6px) rotate(-1deg); } }
 @keyframes pressR { 0%, 100% { transform: translateX(14px) rotate(5deg); } 50% { transform: translateX(-6px) rotate(1deg); } }
 @keyframes rot { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
@@ -280,20 +328,6 @@ dialog.modal.center-modal { align-items: center; text-align: center; width: min(
 .spent-label { font-size: 14px; font-weight: 600; margin-top: -8px; }
 .center-modal .count { margin-top: 10px; font-size: 32px; }
 .center-modal .btn.small.primary { min-width: 160px; }
-
-.ex-art g { transform-box: fill-box; }
-.a-press { animation: press 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
-.a-rotate { animation: rot 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
-.a-shake-l { animation: shk 0.45s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-.a-shake-r { animation: shk2 0.45s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-@keyframes press { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.93, 0.97); } }
-@keyframes rot { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(22deg); } }
-@keyframes shk { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
-@keyframes shk2 { from { transform: rotate(8deg); } to { transform: rotate(-8deg); } }
-
-.connect-row { flex-direction: column; align-items: center; gap: 10px; }
-.connect-msg { max-width: 420px; text-align: center; font-size: 13px; line-height: 1.45; color: var(--yellow); }
-
 
 /* ============ Heatmap legend (Safe / Getting Tired / Tired) ============ */
 .legend { justify-content: center; gap: 10px; margin-top: -4px; }
