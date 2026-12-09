@@ -39,8 +39,8 @@
       massageCancel: 'CANCEL_MASSAGE',          // stop the motors but keep the score
       massageSetSeconds: 'SET_MASSAGE_SECONDS:', // + number of seconds, sent just before START_MASSAGE
     },
-    hand: { yellow: 60, red: 81.5 },      // per-hand colour from fatigue_left / fatigue_right (firmware: warning 75, excessive 100)
-    score: { yellow: 80, red: 100, notify: 80},      // only used by the simulator / when "zone" is missing
+    hand: { yellow: 60, red: 90 },      // per-hand colour from fatigue_left / fatigue_right (firmware: warning 75, excessive 100)
+    score: { yellow: 80, red: 90, notify: 80, pop up: 100},      // only used by the simulator / when "zone" is missing
     remindMs: 10 * 60 * 1000 * K,   // break pop-up comes back this long after pressing X (while still red)
     toastMs: 8000,                  // how long the yellow notification stays
     autoRate: 1.8,                  // simulator: score points per second while working
@@ -170,15 +170,15 @@
   const closeAll = () => [el.brk, el.notRest, el.massage, el.exercise, el.restDone, el.workDone, el.end].forEach((d) => { if (d.open) d.close(); });
 
   /* ---------- Level events ---------- */
-  function checkEvents() {
+   function checkEvents() {
     if (!S.rest) S.lastLevel = levelNow();
     if (!S.connected || !S.working || S.rest) return;
     const level = levelNow();
-    if (level === 'green') { S.yellowShown = false; S.redShown = false; S.remindAt = null; hideToast(); }
-    if (level !== 'red') { S.redShown = false; S.remindAt = null; closeBreak(); if (el.notRest.open) el.notRest.close(); }
+    if (level === 'green') { S.yellowShown = false; hideToast(); }
+    if (level !== 'red') { S.redShown = false; S.remindAt = null; }   // popup TIDAK ditutup di sini
 
-    if (level !== 'green' && S.score >= CONFIG.score.notify && !S.yellowShown) { S.yellowShown = true; showToast(); }
-    if (level === 'red' && !S.redShown) {
+    if (level !== 'green' && S.score >= CONFIG.score.notify && !S.yellowShown && !S.redShown) { S.yellowShown = true; showToast(); }
+    if (S.score >= CONFIG.score.popup && !S.redShown && !el.brk.open) {
       S.redShown = true; S.yellowShown = true; hideToast(); showBreak();
     }
     if (level === 'red' && S.remindAt && Date.now() >= S.remindAt && !anyOpen()) { S.remindAt = null; showBreak(); }
