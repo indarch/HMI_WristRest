@@ -39,8 +39,8 @@
       massageCancel: 'CANCEL_MASSAGE',          // stop the motors but keep the score
       massageSetSeconds: 'SET_MASSAGE_SECONDS:', // + number of seconds, sent just before START_MASSAGE
     },
-    hand: { yellow: 75, red: 99.5 },      // per-hand colour from fatigue_left / fatigue_right (firmware: warning 75, excessive 100)
-    score: { yellow: 75, red: 100 },      // only used by the simulator / when "zone" is missing
+    hand: { yellow: 60, red: 81.5 },      // per-hand colour from fatigue_left / fatigue_right (firmware: warning 75, excessive 100)
+    score: { yellow: 80, red: 100, notify: 80},      // only used by the simulator / when "zone" is missing
     remindMs: 10 * 60 * 1000 * K,   // break pop-up comes back this long after pressing X (while still red)
     toastMs: 8000,                  // how long the yellow notification stays
     autoRate: 1.8,                  // simulator: score points per second while working
@@ -153,6 +153,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, CONFIG.toastMs);
     announce('Ease up a little. Relax your wrist!');
+    chime();   
     systemNotify('Wrist Rest', 'Ease up a little. Relax your wrist!', false);
     flashTitle('Relax your wrist');
   }
@@ -176,7 +177,7 @@
     if (level === 'green') { S.yellowShown = false; S.redShown = false; S.remindAt = null; hideToast(); }
     if (level !== 'red') { S.redShown = false; S.remindAt = null; closeBreak(); if (el.notRest.open) el.notRest.close(); }
 
-    if (level === 'yellow' && !S.yellowShown) { S.yellowShown = true; showToast(); }
+    if (level !== 'green' && S.score >= CONFIG.score.notify && !S.yellowShown) { S.yellowShown = true; showToast(); }
     if (level === 'red' && !S.redShown) {
       S.redShown = true; S.yellowShown = true; hideToast(); showBreak();
     }
