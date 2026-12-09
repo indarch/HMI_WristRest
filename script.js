@@ -58,6 +58,9 @@
   };
 
   const $ = (id) => document.getElementById(id);
+  { const need = ['connectBtn','breakX','notRestX','massageX','exerciseX','endYes','endNo','massageStart','exStart','restDoneBack','workDoneBack','massagePause','exPause','massageDone','exDone','wheelMin','wheelSec','chipL','chipR','exArt'];
+    const miss = need.filter((i) => !document.getElementById(i));
+    if (miss.length) { const m = document.getElementById('connectMsg'); const t = 'Files are out of sync (missing: ' + miss.join(', ') + '). Upload ALL files (index.html, style.css, script.js, exercise-art.js) and press Ctrl+F5.'; if (m) { m.textContent = t; m.hidden = false; } console.error(t); } }
   const pad = (n) => String(n).padStart(2, '0');
   const hms = (s) => `${pad(Math.floor(s / 3600))} : ${pad(Math.floor((s % 3600) / 60))} : ${pad(s % 60)}`;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -65,7 +68,7 @@
   const levelFromZone = (z) => (z === 'EXCESSIVE_STRAIN' ? 'red' : z === 'WARNING' ? 'yellow' : 'green');
   const HAND_LABEL = { green: 'Safe', yellow: 'Getting tired', red: 'Tired' };
   const handLevel = (f) => (f >= CONFIG.hand.red ? 'red' : f >= CONFIG.hand.yellow ? 'yellow' : 'green');
-  const levelNow = () => (S.live && S.zone === 'MASSAGE' ? S.lastLevel : S.live && S.zone ? levelFromZone(S.zone) : levelFromScore(S.score)); // firmware zone wins
+  const levelNow = () => levelFromScore(S.score); // score-based: 75 = yellow, 100 = red (firmware ADC-hold zones are ignored)
 
   const S = {
     connected: false, connecting: false, live: false,
@@ -381,6 +384,7 @@
 
   el.startStop.addEventListener('click', () => {
     if (S.working) { finishWork(); return; }
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); // user click, after the port is open
     S.working = true; S.yellowShown = false; S.redShown = false; S.remindAt = null;
     resetScoreLocally(); S.autoRun = true;
     sendCommand('start'); render();
@@ -451,7 +455,6 @@
   /* ---------- Connection ---------- */
   function connectDevice() {
     if (S.connected || S.connecting) return;
-    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); // needs a user click
     setMsg('');
     S.connecting = true; render();
     if (DEMO) setTimeout(() => { S.connecting = false; S.connected = true; render(); announce('Connected to Wrist Rest (demo)'); }, 1000);
@@ -474,7 +477,7 @@
     S.score = clamp(Number(d.fatigue_score) || 0, 0, 100);
     S.fl = clamp(Number(d.fatigue_left) || 0, 0, 100);
     S.fr = clamp(Number(d.fatigue_right) || 0, 0, 100);
-    render(); checkEvents();
+    tick(); // also runs in background tabs (serial data is event-driven)
   }
 
   /* ---------- Simulator (demo mode only) ---------- */
@@ -483,17 +486,24 @@
     S.fl = S.score * 0.92; S.fr = S.score;
   }
 
-  setInterval(() => {
+  // timestamp-based clock: stays correct when the tab is in the background (timers get throttled there)
+  let lastTick = Date.now(), carry = 0;
+  function tick() {
+    const now = Date.now(); carry += now - lastTick; lastTick = now;
+    const secs = Math.floor(carry / 1000); carry -= secs * 1000;
     if (!S.connected) return;
-    if (S.working && !S.rest) S.workSeconds += 1;
-    if (S.rest && S.rest.stage === 'run' && !S.rest.paused && S.rest.remaining > 0) {
-      S.rest.remaining -= 1;
-      if (S.rest.type === 'exercise') { const n = stepOf(S.rest); if (n !== S.rest.step) { S.rest.step = n; showStep(true); } }
-      paintRest();
+    if (secs > 0) {
+      if (S.working && !S.rest) S.workSeconds += secs;
+      if (S.rest && S.rest.stage === 'run' && !S.rest.paused && S.rest.remaining > 0) {
+        S.rest.remaining = Math.max(0, S.rest.remaining - secs);
+        if (S.rest.type === 'exercise') { const n = stepOf(S.rest); if (n !== S.rest.step) { S.rest.step = n; showStep(true); } }
+        paintRest();
+      }
     }
     if (DEMO) simulate();
     render(); checkEvents();
-  }, 1000);
+  }
+  setInterval(tick, 1000);
 
   /* ---------- Demo controls (only visible with ?demo, safe to delete) ---------- */
   $('demo').hidden = !DEMO;
