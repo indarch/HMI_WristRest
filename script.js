@@ -40,7 +40,7 @@
       massageSetSeconds: 'SET_MASSAGE_SECONDS:', // + number of seconds, sent just before START_MASSAGE
     },
     hand:  { yellow: 70, red: 86.5 },
-    score: { yellow: 70, red: 86.5, notify: 60, popup: 100 },
+    score: { yellow: 70, red: 86.5, notify: 70, popup: 100 },
     remindMs: 10 * 60 * 1000 * K,   // break pop-up comes back this long after pressing X (while still red)
     toastMs: 8000,                  // how long the yellow notification stays
     autoRate: 1.8,                  // simulator: score points per second while working
