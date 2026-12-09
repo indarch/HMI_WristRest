@@ -45,7 +45,7 @@
     toastMs: 8000,                  // how long the yellow notification stays
     autoRate: 1.8,                  // simulator: score points per second while working
     massageDefaultSeconds: 60,      // default in the time picker
-    massageMinSeconds: 10,
+    massageMinSeconds: 1,
     massageMaxSeconds: 600,         // 10 minutes
     exerciseSeconds: Math.max(4, Math.round(60 * K)), // split into 4 equal steps (15 s each)
     doneOnlyWhenFinished: true,     // false = Done can be pressed at any time
