@@ -483,7 +483,7 @@
 
   /* ---------- Simulator (demo mode only) ---------- */
   function simulate() {
-    if (S.working && !S.rest && S.autoRun && S.score < CONFIG.score.popup) S.score = Math.min(CONFIG.score.popup, S.score + CONFIG.autoRate);
+   if (S.working && !S.rest && S.autoRun && S.score < CONFIG.score.red) S.score = Math.min(CONFIG.score.red, S.score + CONFIG.autoRate);
     S.fl = S.score * 0.92; S.fr = S.score;
   }
 
