@@ -39,8 +39,8 @@
       massageCancel: 'CANCEL_MASSAGE',          // stop the motors but keep the score
       massageSetSeconds: 'SET_MASSAGE_SECONDS:', // + number of seconds, sent just before START_MASSAGE
     },
-    hand: { yellow: 60, red: 90 },      // per-hand colour from fatigue_left / fatigue_right (firmware: warning 75, excessive 100)
-    score: { yellow: 80, red: 90, notify: 80, pop up: 100},      // only used by the simulator / when "zone" is missing
+    hand:  { yellow: 70, red: 86.5 },
+    score: { yellow: 70, red: 86.5, notify: 60, popup: 100 },
     remindMs: 10 * 60 * 1000 * K,   // break pop-up comes back this long after pressing X (while still red)
     toastMs: 8000,                  // how long the yellow notification stays
     autoRate: 1.8,                  // simulator: score points per second while working
@@ -170,14 +170,14 @@
   const closeAll = () => [el.brk, el.notRest, el.massage, el.exercise, el.restDone, el.workDone, el.end].forEach((d) => { if (d.open) d.close(); });
 
   /* ---------- Level events ---------- */
-   function checkEvents() {
+     function checkEvents() {
     if (!S.rest) S.lastLevel = levelNow();
     if (!S.connected || !S.working || S.rest) return;
     const level = levelNow();
-    if (level === 'green') { S.yellowShown = false; hideToast(); }
-    if (level !== 'red') { S.redShown = false; S.remindAt = null; }   // popup TIDAK ditutup di sini
+    if (S.score < CONFIG.score.notify) { S.yellowShown = false; hideToast(); }
+    if (level !== 'red') { S.redShown = false; S.remindAt = null; }   // popup tidak ditutup di sini
 
-    if (level !== 'green' && S.score >= CONFIG.score.notify && !S.yellowShown && !S.redShown) { S.yellowShown = true; showToast(); }
+    if (S.score >= CONFIG.score.notify && !S.yellowShown && !S.redShown) { S.yellowShown = true; showToast(); }
     if (S.score >= CONFIG.score.popup && !S.redShown && !el.brk.open) {
       S.redShown = true; S.yellowShown = true; hideToast(); showBreak();
     }
@@ -483,7 +483,7 @@
 
   /* ---------- Simulator (demo mode only) ---------- */
   function simulate() {
-    if (S.working && !S.rest && S.autoRun && S.score < CONFIG.score.red) S.score = Math.min(CONFIG.score.red, S.score + CONFIG.autoRate);
+    if (S.working && !S.rest && S.autoRun && S.score < CONFIG.score.popup) S.score = Math.min(CONFIG.score.popup, S.score + CONFIG.autoRate);
     S.fl = S.score * 0.92; S.fr = S.score;
   }
 
