@@ -59,7 +59,7 @@
 
 <main class="layout">
 
- <section class="card heat" aria-labelledby="heat-title">
+  <section class="card heat" aria-labelledby="heat-title">
     <h2 id="heat-title">Dual-Hand Heatmap</h2>
     <ul class="legend" id="legend">
       <li data-lv="green"><i></i>Safe</li>
@@ -68,24 +68,29 @@
     </ul>
 
     <div class="hands">
-      <article class="hand-panel" id="panelL" data-level="idle">
-        <h3>Left Hand</h3>
-        <svg class="hand-svg" viewBox="0 0 240 280" role="img" aria-label="Left hand pressure">
-          <defs><radialGradient id="glowL" cx="0.5" cy="0.5" r="0.5"><stop offset="0" style="stop-color:var(--heat);stop-opacity:.9"/><stop offset="0.55" style="stop-color:var(--heat);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--heat);stop-opacity:0"/></radialGradient></defs>
-          <g transform="translate(240 0) scale(-1 1)"><use href="#hand-open" width="240" height="280"/></g>
-          <circle cx="120" cy="238" r="84" fill="url(#glowL)"/>
-        </svg>
-        <p class="hand-status" id="statusL" hidden><i></i><span></span></p>
-      </article>
-      <article class="hand-panel" id="panelR" data-level="idle">
-        <h3>Right Hand</h3>
-        <svg class="hand-svg" viewBox="0 0 240 280" role="img" aria-label="Right hand pressure">
-          <defs><radialGradient id="glowR" cx="0.5" cy="0.5" r="0.5"><stop offset="0" style="stop-color:var(--heat);stop-opacity:.9"/><stop offset="0.55" style="stop-color:var(--heat);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--heat);stop-opacity:0"/></radialGradient></defs>
-          <use href="#hand-open" width="240" height="280"/>
-          <circle cx="120" cy="238" r="84" fill="url(#glowR)"/>
-        </svg>
-        <p class="hand-status" id="statusR" hidden><i></i><span></span></p>
-      </article>
+      <div class="hand-col">
+        <article class="hand-panel" id="panelL" data-level="idle">
+          <h3>Left Hand</h3>
+          <svg class="hand-svg" viewBox="0 0 240 280" role="img" aria-label="Left hand pressure">
+            <defs><radialGradient id="glowL" cx="0.5" cy="0.5" r="0.5"><stop offset="0" style="stop-color:var(--heat);stop-opacity:.9"/><stop offset="0.55" style="stop-color:var(--heat);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--heat);stop-opacity:0"/></radialGradient></defs>
+            <g transform="translate(240 0) scale(-1 1)"><use href="#hand-open" width="240" height="280"/></g>
+            <circle cx="120" cy="238" r="84" fill="url(#glowL)"/>
+          </svg>
+        </article>
+        <p class="hand-status" id="statusL" data-level="green" hidden><i></i><span>Safe</span></p>
+      </div>
+
+      <div class="hand-col">
+        <article class="hand-panel" id="panelR" data-level="idle">
+          <h3>Right Hand</h3>
+          <svg class="hand-svg" viewBox="0 0 240 280" role="img" aria-label="Right hand pressure">
+            <defs><radialGradient id="glowR" cx="0.5" cy="0.5" r="0.5"><stop offset="0" style="stop-color:var(--heat);stop-opacity:.9"/><stop offset="0.55" style="stop-color:var(--heat);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--heat);stop-opacity:0"/></radialGradient></defs>
+            <use href="#hand-open" width="240" height="280"/>
+            <circle cx="120" cy="238" r="84" fill="url(#glowR)"/>
+          </svg>
+        </article>
+        <p class="hand-status" id="statusR" data-level="green" hidden><i></i><span>Safe</span></p>
+      </div>
     </div>
 
     <div class="connect-row" id="connectRow">
