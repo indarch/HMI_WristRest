@@ -1,26 +1,3 @@
-/* Wrist Rest dashboard
- *
- * Flow
- *  1. Not Connected -> "Connect to Wrist Rest" opens the COM port (Web Serial) -> Connected
- *  2. Start (Work Mode): sends START, the ESP32 starts counting the fatigue score from 0
- *  3. zone WARNING          -> yellow notification (bottom-right)
- *  4. zone EXCESSIVE_STRAIN -> "It's Time for Break" pop-up (the ESP32 also gives its haptic nudge)
- *  5. Wrist Massage (pick the time, default 1 min) / Finger Exercise (4 steps, 1 min): press Start, then Done
- *     -> "Your wrist massage is done" / "Your finger exercise is done" -> score back to 0
- *     X in the top right -> "Are you sure you want to end your break?": Yes = back to the dashboard, score unchanged; No = continue
- *  6. Stop -> total time pop-up -> Back to Dashboard -> first screen (port closed)
- *
- * Serial link (must match the firmware): 115200 baud, 8 data bits, no parity, 1 stop bit, no flow control.
- * ESP32 -> web, one JSON line every 100 ms:
- *   {"left_pressure":..,"right_pressure":..,"zone":"IDLE|NORMAL|WARNING|EXCESSIVE_STRAIN|MASSAGE",
- *    "fatigue_score":0-100,"fatigue_left":..,"fatigue_right":..,"massage_status":"ACTIVE|OFF"}
- * web -> ESP32, one text line per command: see CONFIG.commands.
- *
- * Web Serial only works in Chrome / Edge. Add ?demo to the address to use the built-in simulator
- * (also used automatically in browsers without Web Serial). ?fast = timers 10x faster (testing only).
- *
- * Pop-ups while the user is in another app: the page also sends a system notification (Notification API).
- */
 (() => {
   'use strict';
 
