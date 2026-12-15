@@ -500,12 +500,13 @@
     });
     window.scrollTo(0, 0);
   }
-  document.querySelectorAll('[data-nav]').forEach((a) => a.addEventListener('click', (e) => {
+   document.querySelectorAll('[data-nav]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
-    history.pushState(null, '', '#' + a.dataset.nav);
     showView(a.dataset.nav);
+    try { history.pushState(null, '', '#' + a.dataset.nav); } catch (_) { location.hash = a.dataset.nav; }
   }));
   window.addEventListener('popstate', () => showView(location.hash.slice(1)));
+  window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
   showView(location.hash.slice(1));   // no hash = About first
 
   /* ---------- Background signal icons (bright/dim + drifting up) ---------- */
