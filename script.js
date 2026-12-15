@@ -490,8 +490,12 @@
 
     /* ---------- Pages: About <-> Dashboard (no reload, so the serial port stays open) ---------- */
   const views = { about: $('viewAbout'), dashboard: $('viewDash') };
+
+      let currentView = null;
+
   function showView(name) {
     if (!views[name]) name = 'about';
+    currentView = name;
     for (const k in views) views[k].hidden = k !== name;
     document.querySelectorAll('[data-nav]').forEach((a) => {
       const on = a.dataset.nav === name;
@@ -502,14 +506,21 @@
     try { sessionStorage.setItem('wr-view', name); } catch (_) { /* storage not available */ }
     window.scrollTo(0, 0);
   }
+
   document.querySelectorAll('[data-nav]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
-    showView(a.dataset.nav);
+    const name = a.dataset.nav;
+    if (name === currentView) return;
+    showView(name);
+    try { history.pushState({ view: name }, '', location.pathname + location.search); } catch (_) { /* ignore */ }
   }));
+  window.addEventListener('popstate', (e) => showView((e.state && e.state.view) || 'about'));
+
   let startView = 'about';
   try { startView = sessionStorage.getItem('wr-view') || 'about'; } catch (_) { /* storage not available */ }
-  showView(startView);   // reload tetap di halaman terakhir, tab baru mulai dari About
-
+  showView(startView);
+  try { history.replaceState({ view: startView }, '', location.pathname + location.search); } catch (_) { /* ignore */ }
+  
   /* ---------- Background signal icons (bright/dim + drifting up) ---------- */
   (function () {
     const layer = $('signals'); if (!layer) return;
