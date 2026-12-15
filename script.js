@@ -510,9 +510,14 @@
   (function () {
     const layer = $('signals'); if (!layer) return;
     const ICONS = [
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-4M10 20v-8M15 20v-12M20 20V4"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 9a14 14 0 0 1 20 0M5.5 12.5a9 9 0 0 1 13 0M9 16a4 4 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>',
+      // garis detak (pulse)
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-6 4 12 2-6h7"/></svg>',
+      // riak (ripple)
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="11" opacity=".5"/></svg>',
+      // titik kecil
+      '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>',
     ];
+    
     for (let i = 0; i < 28; i++) {
       const s = document.createElement('span');
       const size = 14 + Math.random() * 24;
@@ -521,7 +526,7 @@
       s.style.width = s.style.height = size + 'px';
       s.style.animationDuration = 10 + Math.random() * 12 + 's';
       s.style.animationDelay = -Math.random() * 22 + 's';
-      s.innerHTML = ICONS[i % 2];
+      s.innerHTML = ICONS[i % ICONS.length];
       layer.appendChild(s);
     }
   })();
