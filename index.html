@@ -46,6 +46,46 @@
   </symbol>
 </svg>
 
+<!-- ================= HOME / ABOUT ================= -->
+<div id="viewAbout" class="view home">
+  <div class="signals" id="signals" aria-hidden="true"></div>
+
+  <header class="home-top">
+    <nav class="nav-links" aria-label="Main">
+      <a href="#about" data-nav="about" class="active">About</a>
+      <a href="#dashboard" data-nav="dashboard">Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <div class="hero-art" aria-hidden="true">
+      <svg class="hero-hand hl" viewBox="0 0 240 300" focusable="false">
+        <defs>
+          <radialGradient id="heroGlow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#4FD1C5" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#4FD1C5" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="120" cy="230" r="100" fill="url(#heroGlow)"/>
+        <g transform="translate(240 0) scale(-1 1)"><use href="#hand-open" width="240" height="280"/></g>
+      </svg>
+      <svg class="hero-hand hr" viewBox="0 0 240 300" focusable="false">
+        <circle cx="120" cy="230" r="100" fill="url(#heroGlow)"/>
+        <use href="#hand-open" width="240" height="280"/>
+      </svg>
+    </div>
+
+    <div class="hero-text">
+      <h1>Wrist Rest</h1>
+      <p>Real time dual hand monitoring for wrist comfort and healthy work habits</p>
+      <a class="pill" href="#dashboard" data-nav="dashboard">Open Dashboard</a>
+    </div>
+  </main>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="viewDash" class="view" hidden>
+
 <header class="topbar">
   <div class="brand">
     <span class="logo"><svg width="28" height="28" aria-hidden="true"><use href="#logo"/></svg></span>
@@ -54,6 +94,10 @@
       <p>Dashboard</p>
     </div>
   </div>
+  <nav class="nav-links in-bar" aria-label="Main">
+    <a href="#about" data-nav="about">About</a>
+    <a href="#dashboard" data-nav="dashboard" class="active">Dashboard</a>
+  </nav>
   <span class="chip" id="connChip" data-tone="red"><i></i><span>Not Connected</span></span>
 </header>
 
@@ -125,6 +169,8 @@
 
   </aside>
 </main>
+
+</div>
 
 <div class="sr-only" aria-live="polite" id="live"></div>
 
