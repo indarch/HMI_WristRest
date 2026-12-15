@@ -498,13 +498,17 @@
       a.classList.toggle('active', on && a.closest('.nav-links'));
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+
+    try { sessionStorage.setItem('wr-view', name); } catch (_) { /* storage not available */ }
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('[data-nav]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     showView(a.dataset.nav);
   }));
-  showView('about');   // selalu mulai dari About
+  let startView = 'about';
+  try { startView = sessionStorage.getItem('wr-view') || 'about'; } catch (_) { /* storage not available */ }
+  showView(startView);   // reload tetap di halaman terakhir, tab baru mulai dari About
 
   /* ---------- Background signal icons (bright/dim + drifting up) ---------- */
   (function () {
