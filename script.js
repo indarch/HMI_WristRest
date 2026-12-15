@@ -5,7 +5,6 @@
   const FAST = params.has('fast');
   const K = FAST ? 0.1 : 1;
   const HAS_SERIAL = 'serial' in navigator;
-  const DEMO = params.has('demo') || !HAS_SERIAL;   // simulator instead of real hardware
   const CONFIG = {
     serial: { baudRate: 115200, dataBits: 8, stopBits: 1, parity: 'none', flowControl: 'none' },
     connectTimeoutMs: 6000,         // give up when the port opens but no JSON arrives (ESP32 restarts on connect)
@@ -20,7 +19,6 @@
     score: { yellow: 70, red: 86.5, notify: 70, popup: 100 },
     remindMs: 10 * 60 * 1000 * K,   // break pop-up comes back this long after pressing X (while still red)
     toastMs: 8000,                  // how long the yellow notification stays
-    autoRate: 1.8,                  // simulator: score points per second while working
     massageDefaultSeconds: 60,      // default in the time picker
     massageMinSeconds: 1,
     massageMaxSeconds: 600,         // 10 minutes
@@ -51,7 +49,7 @@
     connected: false, connecting: false, live: false,
     working: false, workSeconds: 0,
     score: 0, fl: 0, fr: 0, zone: '',
-    autoRun: true, yellowShown: false, redShown: false, remindAt: null,
+    yellowShown: false, redShown: false, remindAt: null,
     lastLevel: 'green',   // level just before a break started (the zone reads MASSAGE during a massage)
     holdUntil: 0,   // ignore packets for a moment after a command (they still carry the old score)
     rest: null,   // { type, paused, remaining, total, step }
@@ -130,7 +128,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, CONFIG.toastMs);
     announce('Ease up a little. Relax your wrist!');
-    chime();   
+    chime();
     systemNotify('Wrist Rest', 'Ease up a little. Relax your wrist!', false);
     flashTitle('Relax your wrist');
   }
@@ -147,7 +145,7 @@
   const closeAll = () => [el.brk, el.notRest, el.massage, el.exercise, el.restDone, el.workDone, el.end].forEach((d) => { if (d.open) d.close(); });
 
   /* ---------- Level events ---------- */
-     function checkEvents() {
+  function checkEvents() {
     if (!S.rest) S.lastLevel = levelNow();
     if (!S.connected || !S.working || S.rest) return;
     const level = levelNow();
@@ -239,7 +237,7 @@
     const t = clamp(total, CONFIG.massageMinSeconds, CONFIG.massageMaxSeconds);
     setWheel(wheels.min, Math.floor(t / 60), smooth); setWheel(wheels.sec, t % 60, smooth);
   }
-  function settleWheels() {   // keep the choice within 00:10 .. 10:00
+  function settleWheels() {   // keep the choice within 00:01 .. 10:00
     const t = pickedSeconds(), c = clamp(t, CONFIG.massageMinSeconds, CONFIG.massageMaxSeconds);
     if (t !== c) setPicked(c, true);
     markSelected();
@@ -338,7 +336,7 @@
     $('rdTitle').textContent = r.type === 'massage' ? 'Your wrist massage is done' : 'Your finger exercise is done';
     sendCommand(r.type === 'massage' ? 'massageStop' : 'reset');   // both bring the score back to 0
     S.rest = null;
-    resetScoreLocally(); S.autoRun = true;   // the simulator starts climbing again
+    resetScoreLocally();
     S.yellowShown = false; S.redShown = false; S.remindAt = null;
     closeAll(); el.restDone.showModal(); render();
     window.dispatchEvent(new CustomEvent('smartwrist:rest-done', { detail: { type: r.type } }));
@@ -352,7 +350,18 @@
     $('spentTime').textContent = hms(S.workSeconds);
     el.workDone.showModal(); render();
   }
-  $('workDoneBack').addEventListener('click', () => disconnect()); // back to the very first screen
+
+  // Back to Dashboard: the serial port stays open, only the work session is reset
+  $('workDoneBack').addEventListener('click', () => {
+    el.workDone.close();
+    Object.assign(S, {
+      working: false, rest: null, workSeconds: 0,
+      score: 0, fl: 0, fr: 0, zone: '',
+      yellowShown: false, redShown: false, remindAt: null,
+      holdUntil: Date.now() + 800,
+    });
+    render();
+  });
 
   $('massagePause').addEventListener('click', togglePause);
   $('exPause').addEventListener('click', togglePause);
@@ -364,7 +373,7 @@
     if (S.working) { finishWork(); return; }
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); // user click, after the port is open
     S.working = true; S.yellowShown = false; S.redShown = false; S.remindAt = null;
-    resetScoreLocally(); S.autoRun = true;
+    resetScoreLocally();
     sendCommand('start'); render();
   });
   el.connectBtn.addEventListener('click', connectDevice);
@@ -434,14 +443,15 @@
   function connectDevice() {
     if (S.connected || S.connecting) return;
     setMsg('');
+    if (!HAS_SERIAL) { setMsg('Browser ini tidak mendukung Web Serial. Buka di Chrome atau Edge.'); return; }
     S.connecting = true; render();
-    if (DEMO) setTimeout(() => { S.connecting = false; S.connected = true; render(); announce('Connected to Wrist Rest (demo)'); }, 1000);
-    else connectSerial();
+    connectSerial();
   }
 
+  // Only called when the cable is removed, the device stops answering, or the port cannot be used
   function disconnect() {
     closeSerial();
-    Object.assign(S, { connected: false, connecting: false, live: false, working: false, workSeconds: 0, score: 0, fl: 0, fr: 0, zone: '', autoRun: true, yellowShown: false, redShown: false, remindAt: null, holdUntil: 0 });
+    Object.assign(S, { connected: false, connecting: false, live: false, working: false, workSeconds: 0, score: 0, fl: 0, fr: 0, zone: '', yellowShown: false, redShown: false, remindAt: null, holdUntil: 0 });
     hideToast(); closeAll(); S.rest = null; render();
   }
 
@@ -458,13 +468,7 @@
     tick(); // also runs in background tabs (serial data is event-driven)
   }
 
-  /* ---------- Simulator (demo mode only) ---------- */
-  function simulate() {
-   if (S.working && !S.rest && S.autoRun && S.score < CONFIG.score.red) S.score = Math.min(CONFIG.score.red, S.score + CONFIG.autoRate);
-    S.fl = S.score * 0.92; S.fr = S.score;
-  }
-
-  // timestamp-based clock: stays correct when the tab is in the background (timers get throttled there)
+  // timestamp-based clock: stays correct when the tab is in the background 
   let lastTick = Date.now(), carry = 0;
   function tick() {
     const now = Date.now(); carry += now - lastTick; lastTick = now;
@@ -478,28 +482,11 @@
         paintRest();
       }
     }
-    if (DEMO) simulate();
     render(); checkEvents();
   }
   setInterval(tick, 1000);
 
-  /* ---------- Demo controls (only visible with ?demo, safe to delete) ---------- */
-  $('demo').hidden = !DEMO;
-  if (!HAS_SERIAL && !params.has('demo')) setMsg('This browser cannot read the USB device, so the demo simulator is used. Open the page in Chrome or Edge for the real device.');
-  const demoToggle = $('demoToggle'), demoBody = $('demoBody');
-  demoToggle.addEventListener('click', () => {
-    demoBody.hidden = !demoBody.hidden; demoToggle.setAttribute('aria-expanded', String(!demoBody.hidden));
-  });
-  const SET = { green: 30, yellow: 80, red: 100 };
-  document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', () => {
-    const k = b.dataset.demo;
-    if (k in SET) {
-      if (!S.connected) return;
-      S.autoRun = false; S.score = SET[k]; simulate(); render(); checkEvents();
-    } else if (k === 'auto') {
-      if (S.connected) { S.autoRun = true; S.score = 0; S.yellowShown = false; S.redShown = false; simulate(); render(); }
-    } else if (k === 'disconnect') disconnect();
-  }));
+  if (!HAS_SERIAL) setMsg('Browser tidak mendukung Web Serial. Buka di Chrome atau Edge.');
 
   window.SmartWristRest = { onData, sendCommand, config: CONFIG, state: S };
   render();
