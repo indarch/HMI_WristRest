@@ -131,7 +131,7 @@ button { font-family: inherit; }
 .btn.stop { background: var(--red-bg); border-color: rgba(224, 112, 95, 0.45); color: var(--red-fg); }
 .btn.wide { min-width: 300px; }
 .btn:disabled, .rest-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn:focus-visible, .rest-btn:focus-visible, .opt:focus-visible, .x:focus-visible, .demo button:focus-visible {
+.btn:focus-visible, .rest-btn:focus-visible, .opt:focus-visible, .x:focus-visible {
   outline: 2px solid var(--teal-fg); outline-offset: 2px;
 }
 
@@ -199,19 +199,6 @@ dialog.modal[open] { display: flex; flex-direction: column; gap: 14px; animation
 .toast-logo { flex: none; width: 40px; height: 40px; border-radius: 11px; background: #0F2A30; display: grid; place-items: center; }
 @keyframes slide { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 .logo { flex: none; width: 40px; height: 40px; border-radius: 11px; background: #12303A; border: 1px solid #2C6B73; display: grid; place-items: center; }
-
-/* ============ Demo controls ============ */
-.demo { position: fixed; left: 16px; bottom: 16px; z-index: 5; font-size: 13px; }
-.demo-toggle, .demo-body button {
-  min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2);
-  background: #16222D; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
-}
-.demo-body { margin-bottom: 8px; padding: 12px; border-radius: 14px; background: #101922; border: 1px solid var(--line-2); display: flex; flex-direction: column; gap: 8px; width: 270px; }
-.demo-body[hidden] { display: none; }
-.demo-body p { font-size: 12px; color: var(--muted); }
-.demo-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.demo-row button { padding: 0 6px; }
-.demo { display: flex; flex-direction: column-reverse; align-items: flex-start; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
