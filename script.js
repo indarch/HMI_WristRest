@@ -488,6 +488,46 @@
 
   if (!HAS_SERIAL) setMsg('Browser tidak mendukung Web Serial. Buka di Chrome atau Edge.');
 
+    /* ---------- Pages: About <-> Dashboard (no reload, so the serial port stays open) ---------- */
+  const views = { about: $('viewAbout'), dashboard: $('viewDash') };
+  function showView(name) {
+    if (!views[name]) name = 'about';
+    for (const k in views) views[k].hidden = k !== name;
+    document.querySelectorAll('[data-nav]').forEach((a) => {
+      const on = a.dataset.nav === name;
+      a.classList.toggle('active', on && a.closest('.nav-links'));
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-nav]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    history.pushState(null, '', '#' + a.dataset.nav);
+    showView(a.dataset.nav);
+  }));
+  window.addEventListener('popstate', () => showView(location.hash.slice(1)));
+  showView(location.hash.slice(1));   // no hash = About first
+
+  /* ---------- Background signal icons (bright/dim + drifting up) ---------- */
+  (function () {
+    const layer = $('signals'); if (!layer) return;
+    const ICONS = [
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-4M10 20v-8M15 20v-12M20 20V4"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 9a14 14 0 0 1 20 0M5.5 12.5a9 9 0 0 1 13 0M9 16a4 4 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>',
+    ];
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement('span');
+      const size = 14 + Math.random() * 24;
+      s.className = 'sig';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.width = s.style.height = size + 'px';
+      s.style.animationDuration = 10 + Math.random() * 12 + 's';
+      s.style.animationDelay = -Math.random() * 22 + 's';
+      s.innerHTML = ICONS[i % 2];
+      layer.appendChild(s);
+    }
+  })();
+  
   window.SmartWristRest = { onData, sendCommand, config: CONFIG, state: S };
   render();
 })();
